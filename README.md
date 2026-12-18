@@ -21,3 +21,11 @@ The local SQLite database stores private paths, captions, and edits. Keep it pri
 ## Experimental scene + tag lab
 Run `python -m unittest discover -s lab` for synthetic tests. From lab/, run `python benchmark.py prepare` after indexing to sample 100 captioned JPEGs. Fill in local labels.csv with a scene and pipe-separated tags (use - for no tags). Keep test labels blind during tuning.
 Pipe JSONL records with id, scene_scores and tag_scores into fusion.py. Score predictions with `python benchmark.py predictions.jsonl test`. Thresholds are illustrative. Places365 and Recognize Anything inference adapters and weights are not included.
+
+## Builder workflow
+See AGENTS.md and agents/ for the builder and tester roles. Generic genre names belong in code; real photo assignments and all generated records stay local.
+Prompts caption-v1 through v4 document the baseline and three candidates, not production upgrades.
+For a separate structured trial, set PHOTO_ROOT and run
+`python lab/pilot.py /private/manifest.json /private/new-results.jsonl`.
+Use a JSON array of 1–30 relative paths outside Git. Results use zero-based manifest positions.
+This runs scene-v1 on local Ollama (gemma4:e4b) without importing the gallery or updating the catalog.

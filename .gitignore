@@ -10,3 +10,14 @@
 !/lab/fusion.py
 !/lab/test_fusion.py
 !/lab/benchmark.py
+!/AGENTS.md
+!/agents/
+!/agents/builder.md
+!/agents/tester.md
+!/prompts/
+!/prompts/caption-v1.txt
+!/prompts/caption-v2.txt
+!/prompts/caption-v3.txt
+!/prompts/caption-v4.txt
+!/prompts/scene-v1.txt
+!/lab/pilot.py
