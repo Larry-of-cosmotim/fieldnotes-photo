@@ -1,0 +1,23 @@
+# Fieldnotes Photo
+A local photo browser with event search, favorites, caption corrections and optional caption-to-genre tagging. Originals are read-only. This is a development snapshot, not a hosted gallery or backup service.
+
+## Run locally
+Use Python 3.11+ and a fresh checkout per catalog. Keep photos and catalogs outside the checkout.
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+export PHOTO_ROOT="/absolute/path/to/photos"
+export PHOTO_CATALOG="/absolute/path/to/catalog.csv"
+python app.py
+```
+Open http://127.0.0.1:8767 on the same computer. Do not expose the server publicly.
+The UTF-8 CSV needs headers: `Original,Proposed only,Group,Source,Review,Direct caption`.
+Original is a relative path under PHOTO_ROOT. Proposed only is a virtual year/event/filename path. Leave unused fields empty. Captions come from your own workflow; the app does not generate them. The index imports new and updated rows, not deletions.
+
+The optional Tag 12 button sends caption text (including edits) to Ollama running gpt-oss:20b on localhost. Set OLLAMA_URL only for a trusted private endpoint. No photos are sent to the classifier.
+The local SQLite database stores private paths, captions, and edits. Keep it private and backed up. Never commit photos, screenshots, catalogs, logs, or personal data.
+
+## Experimental scene + tag lab
+Run `python -m unittest discover -s lab` for synthetic tests. From lab/, run `python benchmark.py prepare` after indexing to sample 100 captioned JPEGs. Fill in local labels.csv with a scene and pipe-separated tags (use - for no tags). Keep test labels blind during tuning.
+Pipe JSONL records with id, scene_scores and tag_scores into fusion.py. Score predictions with `python benchmark.py predictions.jsonl test`. Thresholds are illustrative. Places365 and Recognize Anything inference adapters and weights are not included.

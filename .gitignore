@@ -1,0 +1,12 @@
+# Deny all except reviewed source files
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/app.py
+!/index.html
+!/ui.js
+!/lab/
+!/lab/fusion.py
+!/lab/test_fusion.py
+!/lab/benchmark.py
