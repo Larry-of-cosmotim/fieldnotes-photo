@@ -28,4 +28,13 @@ Prompts caption-v1 through v4 document the baseline and three candidates, not pr
 For a separate structured trial, set PHOTO_ROOT and run
 `python lab/pilot.py /private/manifest.json /private/new-results.jsonl`.
 Use a JSON array of 1–30 relative paths outside Git. Results use zero-based manifest positions.
-This runs scene-v1 on local Ollama (gemma4:e4b) without importing the gallery or updating the catalog.
+This runs observe-v1 on local Ollama (gemma4:e4b) without importing the gallery or updating the catalog.
+
+### Visual observations v1
+Each private JSONL row holds a zero-based manifest index, prompt version, model and five visual fields. Keep the immutable manifest with its output. Join by manifest + index, never by row number across batches. Code, not the vision model, should resolve the photo ID, date, GPS and original path. Album membership is a downstream decision. Unknown fields do not invalidate other fields. The pilot accepts only localhost Ollama, rejects redirects and stops on invalid output. No cloud fallback.
+
+### Organizer design (separate from the pilot)
+Filter media type, dates and locations locally with code. Cache decisions by input and prompt version.
+For ambiguous genres use organize-v1 with local GPT-OSS 20B and batches of temporary IDs plus visual fields.
+Never send image bytes, filenames, paths, GPS, exact timestamps or user notes. Queue work if unavailable.
+Cloud processing is disabled by default; require explicit approval and review of redacted text before any exception.

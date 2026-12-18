@@ -4,9 +4,30 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 BASE = Path(__file__).resolve().parents[1]
-FIELDS = {"scene": {"type": "string"}, "review": {"type": "boolean"}}
-for key in ("subjects", "background"):
-    FIELDS[key] = {"type": "array", "items": {"type": "string"}, "maxItems": 4}
+SCHEMA = json.loads((BASE / "prompts/observe-v1.schema.json").read_text())
+FIELDS = SCHEMA["properties"]
+
+class LocalOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        raise ValueError("Refusing model endpoint redirect")
+
+def validate(result):
+    if not isinstance(result, dict) or set(result) != set(FIELDS):
+        raise ValueError("Unexpected output fields")
+    for key, spec in FIELDS.items():
+        v = result[key]
+        if spec["type"] == "array":
+            if not isinstance(v, list) or len(v) > spec["maxItems"]:
+                raise ValueError(key)
+            values, rule = v, spec["items"]
+        else:
+            values, rule = [v], spec
+        for item in values:
+            if not isinstance(item, str) or not item.strip() or len(item) > rule.get("maxLength", 80):
+                raise ValueError(key)
+            if "enum" in rule and item not in rule["enum"]:
+                raise ValueError(key)
+    return result
 
 def plan(root, manifest):
     rows = json.loads(manifest.read_text())
@@ -25,18 +46,16 @@ def read_photo(path):
         buf = io.BytesIO()
         frame.save(buf, "JPEG")
     request = dict(model="gemma4:e4b", stream=False, think=False,
-        prompt=(BASE / "prompts/scene-v1.txt").read_text(),
+        prompt=(BASE / "prompts/observe-v1.txt").read_text(),
         images=[base64.b64encode(buf.getvalue()).decode()],
-        format=dict(type="object", properties=FIELDS, required=list(FIELDS)),
+        format=SCHEMA,
         options=dict(temperature=0, num_predict=160))
-    client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    client = urllib.request.build_opener(urllib.request.ProxyHandler({}), LocalOnly())
     req = urllib.request.Request("http://127.0.0.1:11434/api/generate",
         json.dumps(request).encode(), {"Content-Type":"application/json"})
     with client.open(req, timeout=90) as res:
         result = json.loads(json.load(res)["response"])
-    if set(result) != set(FIELDS):
-        raise ValueError("Unexpected output fields")
-    return result
+    return validate(result)
 
 if __name__ == "__main__":
     os.umask(0o077)
@@ -47,4 +66,4 @@ if __name__ == "__main__":
     paths = plan(root, manifest)
     with output.open("x") as out:
         for index, path in enumerate(paths):
-            print(json.dumps(dict(index=index, **read_photo(path))), file=out, flush=True)
+            print(json.dumps(dict(index=index, version="observe-v1", model="gemma4:e4b", **read_photo(path))), file=out, flush=True)

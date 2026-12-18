@@ -21,3 +21,6 @@
 !/prompts/caption-v4.txt
 !/prompts/scene-v1.txt
 !/lab/pilot.py
+!/prompts/observe-v1.txt
+!/prompts/observe-v1.schema.json
+!/prompts/organize-v1.txt
