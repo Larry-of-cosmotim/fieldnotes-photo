@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 BASE = Path(__file__).resolve().parents[1]
-SCHEMA = json.loads((BASE / "prompts/observe-v1.schema.json").read_text())
+SCHEMA = json.loads((BASE / "prompts/observe-v2.schema.json").read_text())
 FIELDS = SCHEMA["properties"]
 
 class LocalOnly(urllib.request.HTTPRedirectHandler):
@@ -16,6 +16,8 @@ def validate(result):
         raise ValueError("Unexpected output fields")
     for key, spec in FIELDS.items():
         v = result[key]
+        if key == "action" and v is None:
+            continue
         if spec["type"] == "array":
             if not isinstance(v, list) or len(v) > spec["maxItems"]:
                 raise ValueError(key)
@@ -46,7 +48,7 @@ def read_photo(path):
         buf = io.BytesIO()
         frame.save(buf, "JPEG")
     request = dict(model="gemma4:e4b", stream=False, think=False,
-        prompt=(BASE / "prompts/observe-v1.txt").read_text(),
+        prompt=(BASE / "prompts/observe-v2.txt").read_text(),
         images=[base64.b64encode(buf.getvalue()).decode()],
         format=SCHEMA,
         options=dict(temperature=0, num_predict=160))
@@ -66,4 +68,4 @@ if __name__ == "__main__":
     paths = plan(root, manifest)
     with output.open("x") as out:
         for index, path in enumerate(paths):
-            print(json.dumps(dict(index=index, version="observe-v1", model="gemma4:e4b", **read_photo(path))), file=out, flush=True)
+            print(json.dumps(dict(index=index, version="observe-v2", model="gemma4:e4b", **read_photo(path))), file=out, flush=True)

@@ -24,3 +24,6 @@
 !/prompts/observe-v1.txt
 !/prompts/observe-v1.schema.json
 !/prompts/organize-v1.txt
+!/prompts/observe-v2.txt
+!/prompts/observe-v2.schema.json
+!/prompts/organize-v2.txt

@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "photo",
+        "screenshot",
+        "document",
+        "illustration",
+        "other",
+        "unknown"
+      ]
+    },
+    "scene": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "maxItems": 3
+    },
+    "action": {
+      "type": [
+        "null",
+        "string"
+      ],
+      "maxLength": 80,
+      "minLength": 1
+    },
+    "background": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 60
+      },
+      "maxItems": 3
+    }
+  },
+  "required": [
+    "kind",
+    "scene",
+    "subjects",
+    "action",
+    "background"
+  ],
+  "additionalProperties": false
+}
