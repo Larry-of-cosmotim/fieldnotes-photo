@@ -30,3 +30,5 @@
 !/prompts/observe-v3.txt
 !/prompts/observe-v3.schema.json
 !/prompts/organize-v3.txt
+!/lab/sharpness.py
+!/lab/test_sharpness.py
